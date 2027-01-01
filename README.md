@@ -2,6 +2,8 @@
 
 **A local machine-learning estimator for reviewing a new job against real prior effort.**
 
+[Open the live app](https://quotecluster-henna.vercel.app/) · [Source](https://github.com/Tamanash-009/quotecluster)
+
 Contractors, service teams and small repair shops often rely on intuition to estimate labor hours. QuoteCluster learns from anonymized completed-job records and makes comparable work visible. It reports a weighted neighbor estimate, held-out error versus a simple training-mean baseline, nearest job rows, and warnings for scopes outside previously observed ranges. It is not a fixed calculator, pricing service, invoicing app or binding estimate.
 
 ## App preview
@@ -65,7 +67,7 @@ Open http://localhost:8080. PWA cache requires HTTPS or localhost.
 
 ## Verification and release status
 
-12 unit tests cover the CSV parser, data validation, exact/weighted neighbor behavior, training-only scaling, out-of-range warnings, learned-target responsiveness and holdout evaluation. Static Vercel-compatible build generated successfully. 27 Chromium browser checks pass, including actual file import, computed model output, stale-result invalidation, install-guide UI, late-import cancellation and ordering, oversized import rejection, cached offline reload, 320px/390px mobile layout, named keyboard-accessible dialog/table, configured HTTP security headers and zero off-origin requests or page errors. Physical device installation and cross-browser coverage remain unverified. Public repository and live deployment are pending the repository-creation cooldown; do not treat the source archive as a deployed production service.
+12 unit tests cover the CSV parser, data validation, exact/weighted neighbor behavior, training-only scaling, out-of-range warnings, learned-target responsiveness and holdout evaluation. Static Vercel-compatible build generated successfully. 27 Chromium browser checks pass, including actual file import, computed model output, stale-result invalidation, install-guide UI, late-import cancellation and ordering, oversized import rejection, cached offline reload, 320px/390px mobile layout, named keyboard-accessible dialog/table, configured HTTP security headers and zero off-origin requests or page errors. Physical device installation and cross-browser coverage remain unverified. The public source and production deployment are listed above. This is a local-first portfolio tool for evidence-based review, not a commercially validated estimator or a binding quote service.
 
 Security controls in `vercel.json` include a same-origin CSP, no forms or frame embedding, MIME sniff protection, referrer restrictions and disabled camera/microphone/geolocation. There are no APIs, credentials or server-side user records to expose, so backend authentication, API rate limits or paid firewall products are not applicable. No blanket security guarantee is implied. Mobile screenshots are from Chromium emulation, not a physical-device test.
 
