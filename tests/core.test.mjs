@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readJobs,fit,evaluate,query,demoCSV} from '../model.mjs';
+import {parseCSV,numeric,quantile} from '../csv.mjs';
+const rows=readJobs(demoCSV());
+test('demo data actual numerical records',()=>assert.equal(rows.length,80));
+test('required CSV fields and minimum size',()=>{assert.throws(()=>readJobs('units,hours\n1,1'),/Missing/);assert.throws(()=>readJobs(demoCSV().split('\n').slice(0,8).join('\n')),/20/);});
+test('rejects negative hours, invalid complexity units',()=>{const a=demoCSV().split('\n');for(const bad of ['1,6,0,15,2','0,1,0,15,2','4,1,0,15,-2'])assert.throws(()=>readJobs([a[0],bad,...a.slice(2)].join('\n')))});
+test('CSV escaped quote and malformed quoted values',()=>{assert.deepEqual(parseCSV('a,b\n"hi, there","a""b"',['a','b']),[{a:'hi, there',b:'a"b'}]);assert.throws(()=>parseCSV('a,b\n"x"oops,2',['a','b']),/Unexpected/)});
+test('exact neighbor returns observed target',()=>{const model=fit(rows,1);const r=rows[17];assert.equal(model.predict(r.x).point,r.y)});
+test('weighted average not outside closest target extrema',()=>{const a=fit(rows,5).predict([4,2,4,30]);assert.ok(a.point>=Math.min(...a.nearest.map(r=>r.y)));assert.ok(a.point<=Math.max(...a.nearest.map(r=>r.y)))});
+test('all distances nonnegative, sorted',()=>{const a=fit(rows,9).predict([4,2,4,30]);assert.ok(a.nearest.every((r,i)=>r.d>=0&&(i===0||r.d>=a.nearest[i-1].d)))});
+test('feature standardization from training only',()=>{const a=fit(rows.slice(0,60));assert.equal(a.centers[0],rows.slice(0,60).reduce((s,r)=>s+r.x[0],0)/60);assert.ok(a.scales.every(s=>s>0))});
+test('outside-range flag',()=>{const a=fit(rows);assert.equal(a.predict([100,2,4,30]).outside,true);assert.equal(a.predict([4,2,4,30]).outside,false)});
+test('held-out evaluation',()=>{const a=evaluate(rows,5);assert.equal(a.training,60);assert.equal(a.testing,20);assert.ok(Number.isFinite(a.mae));assert.ok(a.radius>=0);assert.equal(a.series.length,20)});
+test('predicts based on real labels',()=>{let a=fit(rows),b=fit(rows.map(r=>({...r,y:r.y+3})));let x=[7,3,11,70];assert.ok(Math.abs(b.predict(x).point-a.predict(x).point-3)<1e-10)});
+test('query input validity, k range',()=>{assert.deepEqual(query([1,3,0,0]),[1,3,0,0]);assert.throws(()=>query([1,6,0,0]));assert.throws(()=>fit(rows,0));assert.throws(()=>query(['',1,1,1]));});
